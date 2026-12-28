@@ -2,10 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-function subscribe(onChange: () => void): () => void {
-  window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
-}
+import { subscribeToLocation } from "@/lib/navigation/location-changes";
 
 function getSearch(): string {
   return window.location.search;
@@ -17,5 +14,5 @@ function getServerSearch(): string {
 
 /** Read the current query string without suspending a static-exported route. */
 export function useLocationSearch(): string {
-  return useSyncExternalStore(subscribe, getSearch, getServerSearch);
+  return useSyncExternalStore(subscribeToLocation, getSearch, getServerSearch);
 }
