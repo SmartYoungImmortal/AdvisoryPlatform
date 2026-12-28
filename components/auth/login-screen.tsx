@@ -14,6 +14,7 @@ import {
   authPill,
   type SocialFailure,
 } from "@/components/auth/auth-split";
+import { oauthErrorMessage, type OAuthErrorMessage } from "@/components/auth/oauth-error";
 import { AlertBanner } from "@/components/mobile/banner";
 import { Field, RevealPasswordButton } from "@/components/mobile/field";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,8 @@ type Failure =
   | "suspended"
   | "required"
   | "failed"
+  /** Back from a provider with `?error=`; see `oauthErrorMessage`. */
+  | "oauth"
   | "unreachable"
   /** A provider the API has not been given credentials for. */
   | "providerOff";
@@ -100,6 +103,7 @@ export function LoginScreen({
   });
   /** The API's own words, when it gave any. Shown as the banner's body. */
   const [detail, setDetail] = useState<string | null>(null);
+  const [oauthError, setOAuthError] = useState<OAuthErrorMessage>("oauthOther");
   const [busy, setBusy] = useState(false);
   const [retryAfterSeconds, setRetryAfterSeconds] = useState<number | null>(null);
   const [lockedEmail, setLockedEmail] = useState<string | null>(null);
@@ -169,8 +173,8 @@ export function LoginScreen({
     const code = new URLSearchParams(window.location.search).get("error");
     if (!code) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- a one-off read of the URL after hydration
-    setFailure("failed");
-    setDetail(code);
+    setFailure("oauth");
+    setOAuthError(oauthErrorMessage(code));
   }, []);
 
   function submitEmail(event: FormEvent<HTMLFormElement>) {
@@ -210,6 +214,9 @@ export function LoginScreen({
       ) : null}
       {failure === "failed" ? (
         <AlertBanner className="px-0 pt-0" body={detail ?? s("serverBody")} icon={TriangleAlert} title={s("serverTitle")} />
+      ) : null}
+      {failure === "oauth" ? (
+        <AlertBanner className="px-0 pt-0" body={e(oauthError)} icon={TriangleAlert} title={e("oauthTitle")} />
       ) : null}
       {failure === "unreachable" ? (
         <AlertBanner className="px-0 pt-0" body={s("offlineBody")} icon={WifiOff} title={s("offlineTitle")} />

@@ -1620,7 +1620,13 @@
     "suspendedTitle": "This account is suspended",
     "suspendedBody": "Contact support to find out why and for how long",
     "requiredTitle": "Some details are missing",
-    "requiredBody": "Enter your email and password to sign in"
+    "requiredBody": "Enter your email and password to sign in",
+    "oauthTitle": "Couldn't sign in",
+    "oauthCancelled": "Sign-in was cancelled. Choose a sign-in option to try again.",
+    "oauthExpired": "That sign-in attempt expired. Please start again.",
+    "oauthNoEmail": "That account has no verified email. Verify it with the provider, or sign in with email instead.",
+    "oauthAccountExists": "An account with this email already exists. Sign in the way you did before.",
+    "oauthOther": "Please try again, or sign in with email instead."
   },
   "report": {
     "title": "Report this conversation",
