@@ -18,6 +18,11 @@ async function fulfill(route: Route, data: unknown) {
   });
 }
 
+// A booking stays in the upcoming list only until it starts, so its date follows the clock.
+const startsAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+const startTime = new Date(startsAt).toISOString();
+const endTime = new Date(startsAt + 30 * 60 * 1000).toISOString();
+
 async function mockBookingApi(page: Page) {
   let cancelled = false;
   const booking = () => ({
@@ -25,9 +30,9 @@ async function mockBookingApi(page: Page) {
     serviceId,
     advisorId,
     adviseeId,
-    startTime: "2026-12-20T03:00:00.000Z",
-    endTime: "2026-12-20T03:30:00.000Z",
-    unavailableUntil: "2026-12-20T03:30:00.000Z",
+    startTime,
+    endTime,
+    unavailableUntil: endTime,
     state: cancelled ? "CANCELLED" : "BOOKED",
     blocksAvailability: !cancelled,
     cancelledAt: cancelled ? "2026-10-17T12:00:00.000Z" : null,
