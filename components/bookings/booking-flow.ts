@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 
 import type { ApiBookingState } from "@/lib/api/types";
+import { subscribeToLocation } from "@/lib/navigation/location-changes";
 import type { StatusTone } from "@/components/mobile/status-pill";
 
 /**
@@ -25,7 +26,8 @@ import type { StatusTone } from "@/components/mobile/status-pill";
  * request to read, and `useSearchParams` in a prerendered page wants a Suspense
  * boundary and still hands back an empty set on the server pass. Subscribing to
  * `location` says out loud that this is a client-only read, hydrates from `""`
- * so the markup matches, and needs no boundary.
+ * so the markup matches, and needs no boundary. The router's own navigations reach
+ * it through `lib/navigation/location-changes`.
  *
  * ## Why the money helper is here and not in `lib/api`
  *
@@ -33,11 +35,6 @@ import type { StatusTone } from "@/components/mobile/status-pill";
  * boundary would put rounding into every call site, so it happens once, at the
  * point of formatting — which is a screen concern, not a transport one.
  */
-
-function subscribeToLocation(onChange: () => void): () => void {
-  window.addEventListener("popstate", onChange);
-  return () => window.removeEventListener("popstate", onChange);
-}
 
 const readSearch = (): string => window.location.search;
 

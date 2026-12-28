@@ -14,6 +14,7 @@ import { OfflineGate } from "@/components/errors/offline-gate";
 import { IosFocusZoom } from "@/components/mobile/ios-focus-zoom";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LocaleProvider } from "@/lib/i18n/locale-provider";
+import { LocationChanges } from "@/lib/navigation/location-changes";
 
 export const metadata: Metadata = {
   title: "Advisory Platform",
@@ -75,6 +76,7 @@ export default function RootLayout({
           <OfflineGate />
         </LocaleProvider>
         <IosFocusZoom />
+        <LocationChanges />
       </body>
     </html>
   );
