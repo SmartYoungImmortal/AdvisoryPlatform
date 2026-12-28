@@ -2129,7 +2129,12 @@
     "noAppTitle": "ยังไม่มีใบสมัคร",
     "noAppBody": "เริ่มสมัครได้เลย มีสามขั้นตอน แล้วทีมงานจะตรวจให้",
     "learnMore": "ดูรายละเอียดก่อน",
-    "statusLoading": "กำลังโหลดสถานะใบสมัคร"
+    "statusLoading": "กำลังโหลดสถานะใบสมัคร",
+    "sentTitle": "ส่งแล้ว",
+    "sentApproved": "ผ่านแล้ว",
+    "sentPending": "รอตรวจสอบ",
+    "sentRejected": "หลักฐานที่ส่งครั้งก่อนไม่ผ่าน: {reason}",
+    "alreadySent": "คุณส่งหลักฐานของทักษะนี้แล้ว"
   },
   "advisor": {
     "name": "Sarah Jenskins",

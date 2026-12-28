@@ -18,7 +18,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useId, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { authPill } from "@/components/auth/auth-split";
 import { FilePickButton } from "@/components/onboarding/file-pick";
@@ -39,9 +39,11 @@ import type { ApiNamedRecord } from "@/lib/api/types";
 import {
   createAdvisorProfile,
   getOwnAdvisorProfile,
+  listOwnSkillProofs,
   submitIdentityDocument,
   submitSkillProof,
   updateAdvisorProfile,
+  type ApiOwnSkillProof,
 } from "@/lib/api/onboarding";
 import { listSkills } from "@/lib/api/resources";
 import { invalidate, useResource } from "@/lib/api/use-resource";
@@ -455,18 +457,36 @@ type SubmitProblem =
 type Draft = ReturnType<typeof useOnboardingDraft>;
 
 /**
+ * The proofs already with the reviewers, one per skill: approved, or waiting.
+ * A skill among them is not asked for, or sent, again.
+ */
+function keptProofs(sent: readonly ApiOwnSkillProof[]): readonly ApiOwnSkillProof[] {
+  const kept = sent.filter((proof) => proof.reviewStatus !== "REJECTED");
+  return [...new Map(kept.map((proof) => [proof.skillId, proof])).values()];
+}
+
+/** The latest refusal of each skill that has nothing approved or waiting. */
+function rejectedProofs(sent: readonly ApiOwnSkillProof[]): readonly ApiOwnSkillProof[] {
+  const kept = new Set(keptProofs(sent).map((proof) => proof.skillId));
+  const rejected = sent.filter((proof) => proof.reviewStatus === "REJECTED" && !kept.has(proof.skillId));
+  return [...new Map(rejected.map((proof) => [proof.skillId, proof])).values()];
+}
+
+/**
  * Checks the draft against the catalogue and the files in memory, and returns
- * each skill's id and proof, or the first thing wrong with it.
+ * each new skill's id and proof, or the first thing wrong with it.
  */
 function readyToSend(
   draft: Draft,
   catalogue: readonly ApiNamedRecord[],
+  kept: readonly ApiOwnSkillProof[],
 ): { readonly proofs: ReadonlyArray<{ skillId: string; file: File }> } | SubmitProblem {
   const filled = draft.skills.filter((s) => s.skill.trim());
-  if (filled.length === 0) return { kind: "missing" };
+  if (filled.length === 0 && kept.length === 0) return { kind: "missing" };
   const proofs: { skillId: string; file: File }[] = [];
   for (const entry of filled) {
     const name = entry.skill.trim();
+    if (kept.some((proof) => proof.skillName === name)) continue;
     const known = catalogue.find((skill) => skill.name === name);
     if (!known) return { kind: "unknown", skill: name };
     const file = heldFile(entry.id);
@@ -481,14 +501,16 @@ function readyToSend(
  * "Advisor onboarding"): the profile, the ID card, then one proof per skill.
  *
  * Safe to press again after a failure part-way: an existing profile is updated
- * rather than created twice, and an ID card already under review is not sent
- * again. The name, phone and birth date stay in this browser: the API takes
+ * rather than created twice, and neither an ID card already under review nor a
+ * proof already approved or waiting is sent again. The name, phone and birth date stay in this browser: the API takes
  * none of them, the reviewer reads the name off the card.
  */
 async function sendApplication(draft: Draft, catalogue: readonly ApiNamedRecord[]): Promise<SubmitProblem | null> {
-  const ready = readyToSend(draft, catalogue);
-  if ("kind" in ready) return ready;
   try {
+    // Read now rather than from the screen's copy, so that pressing again after
+    // a failure part-way skips the proofs that did arrive.
+    const ready = readyToSend(draft, catalogue, keptProofs((await listOwnSkillProofs()).items));
+    if ("kind" in ready) return ready;
     const headline = draft.skills.find((s) => s.skill.trim())?.skill.trim() ?? "";
     const bio = draft.bio.trim() || undefined;
     const existing = await getOwnAdvisorProfile();
@@ -560,6 +582,33 @@ function AttachedProof({ file, onRemove }: { readonly file: File; readonly onRem
   );
 }
 
+/** What a returning applicant has already sent and need not send again. */
+function SentProofs({ proofs }: { readonly proofs: readonly ApiOwnSkillProof[] }) {
+  const t = useTranslations("advisorOnboarding");
+  return (
+    <section
+      aria-label={t("sentTitle")}
+      className="flex flex-col gap-3 rounded-card border border-hero-card-border bg-card p-4 shadow-hero-card"
+    >
+      <h2 className="text-sm font-semibold text-foreground md:text-base">{t("sentTitle")}</h2>
+      <ul className="flex flex-col gap-2">
+        {proofs.map((proof) => (
+          <li className="flex items-center gap-3 rounded-card bg-muted px-3.5 py-2" key={proof.id}>
+            <FileText aria-hidden className="size-4.5 shrink-0 text-muted-foreground" />
+            <div className="flex min-w-px flex-1 flex-col gap-0.5">
+              <p className="truncate text-sm font-medium text-foreground">{proof.skillName}</p>
+              <p className="truncate font-latin text-xs text-muted-foreground">{proof.originalFileName}</p>
+            </div>
+            <p className={cn("shrink-0 text-muted-foreground", NOTE)}>
+              {proof.reviewStatus === "APPROVED" ? t("sentApproved") : t("sentPending")}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /** Figma "Advisor Onboarding - Stage 3" (995:6341) and its missing-proof state (995:6544). */
 export function OnboardingStage3Screen() {
   const t = useTranslations("advisorOnboarding");
@@ -571,16 +620,43 @@ export function OnboardingStage3Screen() {
     useCallback((signal: AbortSignal) => listSkills(signal), []),
   );
   const skillOptions = skills.data?.items ?? [];
+  const sent = useResource<Paginated<ApiOwnSkillProof>>(
+    "advisors/me/skill-proofs",
+    useCallback((signal: AbortSignal) => listOwnSkillProofs(signal), []),
+  );
+  const kept = keptProofs(sent.data?.items ?? []);
+  const rejected = rejectedProofs(sent.data?.items ?? []);
   const listId = useId();
   const [problem, setProblem] = useState<SubmitProblem | null>(null);
   const [refused, setRefused] = useState<Readonly<Record<string, string>>>({});
   const [busy, setBusy] = useState(false);
   const missing = problem?.kind === "missing";
 
-  const complete = draft.skills.filter(
+  const isKept = (name: string) => kept.some((proof) => proof.skillName === name);
+  const named = draft.skills.some((s) => s.skill.trim());
+  // With something already sent, the one blank card asks for nothing.
+  const asked = draft.skills.filter((s) => !isKept(s.skill.trim()) && (kept.length === 0 || s.skill.trim()));
+  const complete = asked.filter(
     (s) => skillOptions.some((skill) => skill.name === s.skill.trim()) && heldFile(s.id),
   ).length;
-  const progress = complete / Math.max(1, draft.skills.length);
+  const progress = asked.length === 0 && kept.length > 0 ? 1 : complete / Math.max(1, asked.length);
+
+  // A refused skill gets its card back once, for a new proof.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || !sent.data) return;
+    seeded.current = true;
+    const again = rejectedProofs(sent.data.items).filter(
+      (proof) => !draft.skills.some((s) => s.skill.trim() === proof.skillName),
+    );
+    if (again.length === 0) return;
+    updateDraft({
+      skills: [
+        ...draft.skills.filter((s) => s.skill.trim() || s.proof),
+        ...again.map((proof) => ({ id: `skill-rejected-${proof.skillId}`, skill: proof.skillName, proof: null })),
+      ],
+    });
+  }, [sent.data, draft.skills]);
 
   function setSkill(id: string, patch: Partial<{ skill: string; proof: string | null }>) {
     updateDraft({ skills: draft.skills.map((s) => (s.id === id ? { ...s, ...patch } : s)) });
@@ -609,6 +685,7 @@ export function OnboardingStage3Screen() {
     setProblem(found);
     if (found) return;
     invalidate("advisors/me");
+    invalidate("advisors/me/skill-proofs");
     clearDraft();
     router.push("/advisor-onboarding/thank-you");
   }
@@ -624,7 +701,7 @@ export function OnboardingStage3Screen() {
           <Button
             aria-busy={busy || undefined}
             className={NEXT}
-            disabled={busy || !draft.skills.some((s) => s.skill.trim())}
+            disabled={busy || (!named && kept.length === 0)}
             onClick={() => void submit()}
             type="button"
           >
@@ -645,6 +722,8 @@ export function OnboardingStage3Screen() {
           ))}
         </datalist>
 
+        {kept.length > 0 ? <SentProofs proofs={kept} /> : null}
+
         {/* Figma "Skill Card": the skill, then its proof, one card each. */}
         <div className="flex flex-col gap-4">
           {draft.skills.map((entry, index) => {
@@ -653,8 +732,10 @@ export function OnboardingStage3Screen() {
             const lost = entry.proof && !file ? entry.proof : null;
             const named = entry.skill.trim();
             const unknown = problem?.kind === "unknown" && problem.skill === named;
+            const already = isKept(named);
+            const refusal = rejected.find((proof) => proof.skillName === named);
             const noSkill = missing && !named;
-            const noProof = missing && !file;
+            const noProof = missing && !file && !already;
             return (
               <section
                 aria-label={named || t("skillCardN", { n: index + 1 })}
@@ -701,7 +782,14 @@ export function OnboardingStage3Screen() {
                 />
                 <div className="flex flex-col gap-2">
                   <p className="text-sm font-medium text-muted-foreground md:text-base">{t("proofLabel")}</p>
-                  {file ? (
+                  {refusal ? (
+                    <p className={cn("text-destructive", NOTE)}>
+                      {t("sentRejected", { reason: refusal.rejectionReason ?? "-" })}
+                    </p>
+                  ) : null}
+                  {already ? (
+                    <p className={cn("text-muted-foreground", NOTE)}>{t("alreadySent")}</p>
+                  ) : file ? (
                     <AttachedProof
                       file={file}
                       onRemove={() => {
