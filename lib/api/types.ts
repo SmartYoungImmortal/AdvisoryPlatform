@@ -329,6 +329,12 @@ export interface ApiBooking {
   readonly cancelledAt: string | null;
   readonly cancelledByUserId: string | null;
   readonly createdAt: string;
+  /**
+   * The service's name and first photograph, on `GET /bookings/me` only, published or
+   * not. Absent from the single-booking routes and from an older API.
+   */
+  readonly serviceName?: string;
+  readonly serviceImageUrl?: string | null;
 }
 
 /** `MeetingResponseDto` — bookings/dtos/meeting-response.dto.ts: the session's video call. */

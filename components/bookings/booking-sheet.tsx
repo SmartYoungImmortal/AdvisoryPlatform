@@ -37,6 +37,7 @@ import { chatWithHref } from "@/components/chat/chat-data";
 import { Figures } from "@/components/figures";
 import { SHEET_W, SHEET_X } from "@/components/payment/invoice-screens";
 import { invoiceHref } from "@/components/payment/transactions-data";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent } from "@/components/ui/dialog";
 import { ApiError } from "@/lib/api/client";
@@ -66,6 +67,24 @@ export type BookingEntry = {
 };
 
 export { bookingPhase, type BookingPhase };
+
+/**
+ * What the booked service is called: the booking's own word for it, which covers a
+ * service since hidden, else the public catalogue's.
+ */
+export function bookedServiceName({ booking, service }: BookingEntry): string | undefined {
+  return booking.serviceName ?? service?.name;
+}
+
+/** The booked service's photograph, where the booking carries one. */
+export function ServicePicture({ booking, className }: { readonly booking: ApiBooking; readonly className?: string }) {
+  return booking.serviceImageUrl ? (
+    <Avatar aria-hidden className={cn("shrink-0 rounded-lg after:hidden", className)}>
+      <AvatarImage alt="" className="rounded-lg" src={booking.serviceImageUrl} />
+      <AvatarFallback className="rounded-lg" />
+    </Avatar>
+  ) : null;
+}
 
 /**
  * How the booking stands, in the words the reader needs. The API's state with
@@ -267,14 +286,12 @@ const MORE_PILL = cn(PILL, "border border-border bg-card text-foreground hover:b
 
 /** The card's title block: the square in the booking's colour, its name, its day and hours, how it stands. */
 function SheetHeader({
-  booking,
-  service,
+  entry,
   now,
   heading: Heading,
   titleId,
 }: {
-  readonly booking: ApiBooking;
-  readonly service: ApiPublicService | undefined;
+  readonly entry: BookingEntry;
   readonly now: number;
   readonly heading: "h1" | "h2";
   readonly titleId?: string;
@@ -282,6 +299,7 @@ function SheetHeader({
   const t = useTranslations("bookings");
   const format = useFormatter();
   const clock = useClock();
+  const { booking } = entry;
   const standing = useStanding()(booking, now);
   const start = new Date(booking.startTime);
   // How far off it is, while it has not started.
@@ -294,7 +312,7 @@ function SheetHeader({
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-1.5">
         <Heading className="text-xl font-normal text-foreground lg:text-frame-heading" id={titleId}>
-          {service?.name ?? t("detailsUnavailableValue")}
+          {bookedServiceName(entry) ?? t("detailsUnavailableValue")}
         </Heading>
         <p className="text-sm text-foreground lg:text-frame-meta">
           <Figures>{format.dateTime(start, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</Figures>
@@ -308,6 +326,7 @@ function SheetHeader({
           {counting ? <span className="text-muted-foreground"> · {format.relativeTime(start, now)}</span> : null}
         </p>
       </div>
+      <ServicePicture booking={booking} className="size-12 lg:size-16" />
     </header>
   );
 }
@@ -432,7 +451,7 @@ export function BookingSheet({
 
   const subject = encodeURIComponent(
     t("supportSubject", {
-      service: service?.name ?? "",
+      service: bookedServiceName(entry) ?? "",
       date: format.dateTime(start, { day: "numeric", month: "short", year: "numeric" }),
     }),
   );
@@ -445,7 +464,7 @@ export function BookingSheet({
         SHEET_X,
       )}
     >
-      <SheetHeader booking={booking} heading={inDialog ? "h2" : "h1"} now={now} service={service} titleId={titleId} />
+      <SheetHeader entry={entry} heading={inDialog ? "h2" : "h1"} now={now} titleId={titleId} />
 
       <div className={cn("flex flex-col items-start gap-2", UNDER_TEXT)}>
         {call.open ? (
@@ -510,7 +529,7 @@ export function BookingSheet({
           {keepable ? (
             <Button
               className={MORE_PILL}
-              onClick={() => downloadBookingCalendar(booking, service?.name ?? t("detailsTitle"))}
+              onClick={() => downloadBookingCalendar(booking, bookedServiceName(entry) ?? t("detailsTitle"))}
               type="button"
               variant="ghost"
             >
