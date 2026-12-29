@@ -17,6 +17,8 @@ import {
   useStanding,
   useWaysOn,
   BookingDialog,
+  ServicePicture,
+  bookedServiceName,
   type BookingEntry,
   type BookingPhase,
 } from "@/components/bookings/booking-sheet";
@@ -32,8 +34,8 @@ import { FEED_COLUMN, GUTTER } from "@/components/notifications/notification-cen
 import { cn } from "@/lib/utils";
 
 /**
- * API-backed booking list. Public service/advisor records supply display names;
- * unavailable records retain the appointment's own date and state.
+ * API-backed booking list. Each booking names its own service; public advisor and
+ * service records supply the rest, and unavailable records retain the appointment's own date and state.
  */
 
 /** A quiet grey capsule, for the retry and the way in when the list fails. */
@@ -125,7 +127,7 @@ function BookingRow({
   const clock = useClock();
   const standing = useStanding()(entry.booking, now);
   const ways = useWaysOn(entry, now);
-  const { booking, service, advisor } = entry;
+  const { booking, advisor } = entry;
   const ahead = bookingPhase(booking, now) === "ahead";
   const MainIcon = ways.main.icon;
   const wayIn = (className: string) =>
@@ -151,6 +153,7 @@ function BookingRow({
         <span className="text-xs text-muted-foreground lg:text-frame-label">{clock(booking.endTime)}</span>
       </span>
       <span aria-hidden className={cn("w-1 shrink-0 self-stretch rounded-full lg:w-1.5", standing.dot)} />
+      <ServicePicture booking={booking} className="size-10 self-start lg:size-12 lg:self-center" />
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 lg:gap-1">
         <Link
           className="max-w-full truncate text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:rounded-card after:content-[''] focus-visible:after:ring-3 focus-visible:after:ring-ring/50 lg:text-frame-body"
@@ -162,7 +165,7 @@ function BookingRow({
             onOpen(booking.id);
           }}
         >
-          {service?.name ?? t("detailsUnavailableValue")}
+          {bookedServiceName(entry) ?? t("detailsUnavailableValue")}
         </Link>
         <span className="max-w-full truncate text-xs text-muted-foreground lg:text-frame-meta">
           {advisor ? `${advisor.displayName} · ` : null}
