@@ -69,7 +69,6 @@ These still render fixtures. Apart from the gap noted on the advisor profile row
 | `/checkout/failed`, `/unconfirmed` without `?invoiceId=`; `/transactions/detail/failed`, `/refunded` without `?id=` | Sample receipt copy | Design states. Live links always carry the invoice id. |
 | `/transactions` | `sampleHistory` | Only when the build has no API URL. |
 | `/notifications/advisor` | Sample notifications | Design state. The live list is `/notifications`, which reads `GET notifications` for whoever is signed in. |
-| `/advisor/services/<slug>/edit` | Slug ids from `lib/advisor-services` | Prerendered slugs, linked only from `/screens`. The live editor is `/advisor/services/manage?serviceId=`. |
 
 ## Not covered here
 

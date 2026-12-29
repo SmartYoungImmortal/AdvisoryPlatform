@@ -148,10 +148,14 @@ test("service creation blocks publishing before an availability profile exists",
     email: "taj@example.test",
     roles: ["ADVISEE", "ADVISOR"],
   });
-  await page.goto("/advisor/services/new/no-profile");
+  await page.route(`${api}/advisors/me/availability/profiles`, (route) =>
+    route.fulfill(apiSuccess([])),
+  );
+  await page.goto("/advisor/services/new");
 
-  await expect(page.getByRole("button", { name: "เผยแพร่บริการ" })).toBeDisabled();
-  await expect(page.getByRole("button", { name: "บันทึกร่าง" })).toBeEnabled();
+  await expect(page.getByText("ยังไม่มีชุดเวลาว่าง สร้างชุดแรกก่อนแล้วกลับมาเลือก")).toBeVisible();
+  await expect(page.getByRole("button", { name: "สร้างและเปิดให้จอง" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "สร้างเป็นร่าง" })).toBeDisabled();
 });
 
 test("availability editor keeps save disabled when the profile has an invalid range", async ({

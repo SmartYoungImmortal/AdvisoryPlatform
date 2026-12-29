@@ -97,7 +97,7 @@
 - [ ] `/screening/questions`, `/screening/review`, `/screening/review/decline`
 - [ ] หน้าสถานะคัดกรองฝั่งลูกค้า: `/screening/submitted`, `/screening/accepted`, `/screening/declined`, `/screening/trial`
 - [ ] `/availability/profiles` (รายการเก่า ไม่มีลิงก์ไปแล้ว รายการอยู่ใน `/availability`), `/add-date`, `/delete`, `/new/blocked`, `/new/from-list`, `/new/specific`, `/edit/blocked`, `/edit/picker`, `/edit/specific` (`/edit/error` เก็บไว้ให้เทส e2e)
-- [ ] `/advisor/services/manage`, `/manage/delete`, `/new/limit`, `/new/no-profile`, `/[serviceId]/*` (ของเก่าก่อน editor ใหม่)
+- [ ] `/advisor/services/manage`, `/manage/delete` (ยังใช้งานอยู่: เปิด editor ใหม่)
 - [ ] `/advisor/profile`: โหมดผู้ให้คำปรึกษารวมเข้า `/profile` แล้ว ยังไม่ได้ตัดสินว่าจะเก็บ route นี้ไหม
 
 ### RD-04 · จองและชำระเงิน (ที่เหลือ)
