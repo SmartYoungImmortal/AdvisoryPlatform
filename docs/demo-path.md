@@ -36,7 +36,7 @@ Every desk page also calls `GET advisors/me/screening-requests?status=PENDING&li
 | `/work`, `/work/calendar` | `GET users/me`, `GET advisors/me`, `GET advisors/me/bookings` (all pages, `lib/api/advisor-bookings.ts`). |
 | `/work/session?id=<uuid>` | `GET advisors/me/bookings/:id`, `GET advisors/me/services/:id` and its `…/packages`, `GET advisors/me/screening-requests/:id`, `POST bookings/:id/meeting`. |
 | `/advisor/services`, `/advisor/services/manage?serviceId=`, `/advisor/services/new` | `GET`/`POST`/`PATCH`/`DELETE advisors/me/services[/:id]`, `…/images`, `…/packages` and `…/packages/:id/image`; `GET advisors/me/availability/profiles`; `GET service-categories` (`lib/advisor-services/api.ts`). |
-| `/availability`, `/availability/profiles`, `…/profiles/edit?id=`, `…/profiles/new` | `GET`/`PUT advisors/me/availability/global`; `GET`/`POST`/`PATCH`/`DELETE advisors/me/availability/profiles[/:id]` (`lib/availability/api.ts`). |
+| `/availability`, `/availability/profiles/edit?id=`, `…/profiles/new` | `GET`/`PUT advisors/me/availability/global`; `GET`/`POST`/`PATCH`/`DELETE advisors/me/availability/profiles[/:id]` (`lib/availability/api.ts`). |
 | `/screening/requests`, `/screening/review?requestId=` | `GET advisors/me/screening-requests[/:id]`, `POST …/:id/accept`, `POST …/:id/decline` (`components/screening/screening-data.ts`). |
 | `/reviews` (the advisor's) | `GET advisors/me/reviews`, `PATCH advisors/me/reviews/:bookingId/reply` (`components/reviews/reviews-data.ts`). |
 | `/earnings`, `/work/earnings`, `/earnings/payout-history` | `GET advisors/me/payouts`. |

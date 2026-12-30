@@ -44,7 +44,6 @@ const routes = [
   "/advisor/services/tax-freelance",
   "/advisor/services/tax-freelance/schedule",
   "/availability",
-  "/availability/profiles",
   "/availability/profiles/new",
   "/work/calendar",
   "/work/session",

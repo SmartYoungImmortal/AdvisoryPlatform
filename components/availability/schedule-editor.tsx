@@ -7,6 +7,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useState, type ReactNode } from "react";
 
 import { authPill } from "@/components/auth/auth-split";
+import { DeleteSchedule } from "@/components/availability/delete-schedule";
 import { useQueryValue } from "@/components/bookings/booking-flow";
 import { ApiErrorCard } from "@/components/service/parts";
 import { Button } from "@/components/ui/button";
@@ -530,6 +531,8 @@ function Editor({ profile, back }: { readonly profile?: AvailabilityProfile; rea
             {problem}
           </p>
         ) : null}
+
+        {profile ? <DeleteSchedule profile={profile} /> : null}
 
         <div className="flex w-full items-center gap-3 lg:justify-end">
           <Button className={cn(authPill(false), DESK_PILL, "flex-1 lg:flex-none")} nativeButton={false} render={<Link href={back} />} variant="outline">

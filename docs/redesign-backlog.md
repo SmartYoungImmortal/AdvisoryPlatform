@@ -96,7 +96,6 @@
 - [ ] `/advisor/skills`, `/earnings/payout-history`, `/earnings/payout-history/failed`, `/screening/setup`
 - [ ] `/screening/questions`, `/screening/review`, `/screening/review/decline`
 - [ ] หน้าสถานะคัดกรองฝั่งลูกค้า: `/screening/submitted`, `/screening/accepted`, `/screening/declined`, `/screening/trial`
-- [ ] `/availability/profiles` (รายการเก่า ไม่มีลิงก์ไปแล้ว รายการอยู่ใน `/availability`), `/add-date`, `/delete`, `/new/blocked`, `/new/from-list`, `/new/specific`, `/edit/blocked`, `/edit/picker`, `/edit/specific` (`/edit/error` เก็บไว้ให้เทส e2e)
 - [ ] `/advisor/services/manage`, `/manage/delete` (ยังใช้งานอยู่: เปิด editor ใหม่)
 - [ ] `/advisor/profile`: โหมดผู้ให้คำปรึกษารวมเข้า `/profile` แล้ว ยังไม่ได้ตัดสินว่าจะเก็บ route นี้ไหม
 
@@ -146,7 +145,6 @@ redesign แล้ว (28 ต.ค.) รอพี่ดู: กรอบเดี
 `/search/browse` ก็ลบแล้ว: ซ้ำกับ `/search` ที่ไม่ใส่คำค้นก็แสดงบริการทั้งหมดพร้อมตัวกรองอยู่แล้ว
 ลิงก์ "หมวดหมู่" ใน footer ชี้ไป `/search` แทน
 
-เก็บ `/availability/profiles/edit/error` ไว้ เพราะเทส e2e ใช้เป็น fixture
 
 ## เรื่องค้างที่ไม่ใช่หน้า
 
@@ -164,3 +162,7 @@ redesign แล้ว (28 ต.ค.) รอพี่ดู: กรอบเดี
 - [ ] key ข้อความที่ไม่มีใครใช้แล้วใน `messages/th.json` (`payment.*` หลายตัว, `home.promo*` ฯลฯ, ข้อความสมัคร advisor ที่ผิด เช่น 10 MB)
 - [ ] บัญชีเดโม `nattapong.d@advisory.demo` โดนแบนใน DB ที่ใช้อยู่ (ใช้ `supaporn.t` แทน)
 - [ ] API: ทุก request ที่มี cookie เสียเวลาอ่าน session จาก DB ~300ms เพราะ cookie cache ไม่ถูกต่ออายุ (รายละเอียดใน API PR #60) รอพี่ตัดสินใจวิธีแก้
+
+## ลบแล้ว (30 ธ.ค. 2026)
+
+หน้าชุดเวลาแบบเก่า: `/availability/profiles`, `/add-date`, `/delete`, `/new/blocked`, `/new/from-list`, `/new/specific`, `/edit/blocked`, `/edit/error`, `/edit/picker`, `/edit/specific` (ปุ่มลบชุดเวลาย้ายไปอยู่ในหน้าแก้ไข)
