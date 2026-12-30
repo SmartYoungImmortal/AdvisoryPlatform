@@ -19,7 +19,7 @@ Use an isolated, seeded `advisory_proof` Postgres database in the named `advisor
 Start the frontend on port 3001 with `NEXT_PUBLIC_API_URL=http://localhost:3200`. The test config can start it automatically.
 
 ```bash
-AUTH_LIVE_PROOF=1 BOOKING_LIVE_PROOF=1 AVAILABILITY_LIVE_PROOF=1 STORAGE_UI_LIVE_PROOF=1 \
+AUTH_LIVE_PROOF=1 BOOKING_LIVE_PROOF=1 STORAGE_UI_LIVE_PROOF=1 \
   pnpm exec playwright test \
   tests/e2e/auth-account-live.spec.ts \
   tests/e2e/booking-selection-live.spec.ts \
@@ -28,7 +28,7 @@ AUTH_LIVE_PROOF=1 BOOKING_LIVE_PROOF=1 AVAILABILITY_LIVE_PROOF=1 STORAGE_UI_LIVE
   tests/e2e/service-limit-live.spec.ts
 ```
 
-The 15 scenarios use real HTTP responses. The offline availability scenario deliberately disconnects the browser; the stale-slot scenario makes a real competing booking. Fixtures restore advisor settings and remove their temporary records. The booking fixture discovers the seeded service rather than relying on one database's UUID.
+The scenarios use real HTTP responses. The stale-slot scenario makes a real competing booking. Fixtures restore advisor settings and remove their temporary records. The booking fixture discovers the seeded service rather than relying on one database's UUID.
 
 For ordinary checks, run `pnpm test:unit:coverage`, `pnpm test:e2e`, `pnpm lint`, and `pnpm exec tsc --noEmit`. Live scenarios are opt-in and skip in ordinary CI.
 
