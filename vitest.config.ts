@@ -23,7 +23,6 @@ export default defineConfig({
         "lib/api/advisor-bookings.ts",
         "lib/api/my-bookings.ts",
         "lib/work/booking-calendar.ts",
-        "lib/availability/editor.ts",
         "lib/advisor-services/form.ts",
       ],
       exclude: ["**/*.d.ts"],

@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { EntryDialog, TextAreaField, TextField } from "@/components/advisor/edit-fields";
 import { authPill } from "@/components/auth/auth-split";
-import { useWeekLine } from "@/components/availability/profiles-screen";
+import { useWeekLine } from "@/components/availability/week-line";
 import { SETTINGS_DIALOG_ACTIONS, SettingsDialog, settingsPill } from "@/components/profile/settings-dialog";
 import { ApiErrorCard } from "@/components/service/parts";
 import { ServiceFrame, ServiceView, type DeskHead } from "@/components/service/service-detail-live";

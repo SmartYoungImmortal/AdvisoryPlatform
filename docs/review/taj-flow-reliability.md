@@ -22,7 +22,6 @@ Start the frontend on port 3001 with `NEXT_PUBLIC_API_URL=http://localhost:3200`
 AUTH_LIVE_PROOF=1 BOOKING_LIVE_PROOF=1 AVAILABILITY_LIVE_PROOF=1 STORAGE_UI_LIVE_PROOF=1 \
   pnpm exec playwright test \
   tests/e2e/auth-account-live.spec.ts \
-  tests/e2e/availability-live.spec.ts \
   tests/e2e/booking-selection-live.spec.ts \
   tests/e2e/chat-storage-live.spec.ts \
   tests/e2e/onboarding-storage-live.spec.ts \

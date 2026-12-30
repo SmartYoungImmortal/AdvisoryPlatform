@@ -158,7 +158,7 @@ test("service creation blocks publishing before an availability profile exists",
   await expect(page.getByRole("button", { name: "สร้างเป็นร่าง" })).toBeDisabled();
 });
 
-test("availability editor keeps save disabled when the profile has an invalid range", async ({
+test("availability editor refuses to save overlapping ranges", async ({
   page,
 }) => {
   await mockSession(page, {
@@ -167,9 +167,30 @@ test("availability editor keeps save disabled when the profile has an invalid ra
     email: "taj@example.test",
     roles: ["ADVISEE", "ADVISOR"],
   });
-  await page.goto("/availability/profiles/edit/error");
+  let writes = 0;
+  await page.route(`${api}/advisors/me/availability/profiles**`, (route) => {
+    if (route.request().method() !== "GET") writes += 1;
+    return route.fulfill(
+      apiSuccess([
+        {
+          id: "overlap",
+          name: "Overlapping week",
+          weeklyWindows: [
+            { dayOfWeek: 1, startTime: "09:00:00", endTime: "12:00:00" },
+            { dayOfWeek: 1, startTime: "11:00:00", endTime: "13:00:00" },
+          ],
+          specificWindows: [],
+          blockedPeriods: [],
+        },
+      ]),
+    );
+  });
+  await page.goto("/availability/profiles/edit?id=overlap");
 
-  await expect(page.getByRole("button", { name: "บันทึกชุดเวลา" })).toBeDisabled();
+  await page.getByRole("button", { name: "บันทึก", exact: true }).click();
+
+  await expect(page.getByRole("alert").filter({ hasText: ": มีช่วงเวลาทับกัน" })).toBeVisible();
+  expect(writes).toBe(0);
 });
 
 test("onboarding file selection enables continuation and displays the chosen filename", async ({
